@@ -46,7 +46,7 @@ svg:not(.basemap) { width: 19px; height: 19px; fill: none; stroke: currentColor;
 .energy-jump svg { width: 15px; height: 15px; }
 
 .atlas { display: grid; grid-template-columns: clamp(325px, 27.1vw, 424px) minmax(0, 1fr); min-height: 595px; height: calc(100dvh - var(--header)); }
-.sidebar { display: flex; flex-direction: column; border-right: 1px solid #aeb09b; min-height: 0; z-index: 2; }
+.sidebar { display: flex; flex-direction: column; border-right: 1px solid #aeb09b; min-height: 0; overflow-y: auto; z-index: 2; }
 .intro { padding: 25px 26px 18px; border-bottom: 1px solid var(--line); }
 .eyebrow { color: #535f41; display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: .15em; }
 .eyebrow svg { width: 11px; height: 13px; fill: #6f7c52; }
@@ -59,7 +59,8 @@ h1 span { color: var(--orange); }
 .metric + .metric { border-left: 1px solid #dedfcd; }
 .metric strong { display: block; font-size: 22px; font-weight: 700; letter-spacing: -.06em; line-height: 1.1; }
 .metric small { margin-top: 4px; display: block; color: #575a49; font-size: 11px; }
-.directory { padding: 17px 26px 0; display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.directory { padding: 17px 26px 0; display: flex; flex-direction: column; min-height: 420px; flex: 1 0 420px; }
+.directory > :not(.project-list), .intro, .sidebar-footer { flex-shrink: 0; }
 .directory-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .directory h2 { margin: 0 0 12px; font-size: 16px; letter-spacing: -.025em; }
 #result-count { color: var(--muted); font-size: 11px; white-space: nowrap; }
@@ -76,6 +77,9 @@ h1 span { color: var(--orange); }
 .filters button:hover { background: #eeeee1; }
 .filters button[aria-pressed="true"] { color: #fffdf1; background: #383f31; border-color: #383f31; }
 .directory-actions { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+.mapped-filter { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; color: var(--muted); font-size: 14px; cursor: pointer; }
+.mapped-filter input { width: 16px; height: 16px; margin: 0; flex-shrink: 0; accent-color: #383f31; }
+#project-sort, .technology-label:has(#project-sort) { font-size: 14px; }
 .directory-actions button { border: 0; padding: 4px 2px; background: transparent; color: #354d36; font-size: 11px; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .directory-actions button:disabled { opacity: .6; cursor: default; text-decoration: none; }
 .project-list { margin: 1px -11px 0 0; overflow: auto; padding-right: 9px; scrollbar-width: thin; scrollbar-color: #acb097 transparent; }
@@ -273,6 +277,7 @@ dialog::backdrop { background: #222718a0; }
   .methods-label { display: none; }
   .atlas { height: auto; display: flex; flex-direction: column; }
   .sidebar { display: contents; }
+  .directory { min-height: 0; flex-basis: auto; }
   .intro { padding: 19px 16px 14px; }
   h1 { font-size: clamp(46px, 10vw, 63px); margin: 8px 0 0; }
   h1 br { display: none; }

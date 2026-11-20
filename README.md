@@ -19,6 +19,8 @@ Use **Fit results on map** to frame the current filters. A project card’s perm
 
 ## Project records
 
+Use the directory to sort projects by capacity or name, combine search with energy-source and status filters, or show only projects with map locations. Clearing filters keeps your chosen sort order. Capacity sorting uses the cited project capacity, not electricity generation.
+
 [Hydropower data](dist/projects.js) contains the 15 November 2026 snapshot for plants and construction licences over 1 MW. [Other energy projects](dist/other-projects.js) covers solar, bagasse cogeneration, and selected wind–solar and thermal records. A map marker uses the midpoint of the coordinate range provided by the source. Records without usable coordinates appear in the directory. Construction licence status reflects the regulator’s record. Where available, Investment Board Nepal's reported construction stage is cited separately.
 
 - [DoED · Operating hydropower plants over 1 MW](https://doed.gov.np/pages/powerplantsmorethan1/)

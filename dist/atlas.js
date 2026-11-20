@@ -34,6 +34,8 @@
 
   let filter = "all";
   const technology = get("technology");
+  const sort = get("project-sort");
+  const mappedOnly = get("mapped-only");
   let matches = projects;
   let selection = null;
   let selectionTrigger = null;
@@ -79,12 +81,6 @@
     return value.normalize("NFKD").toLowerCase().replace(/\p{M}/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   }
 
-  function matchScore(project, query) {
-    if (project.searchName === query) return 3;
-    if (project.searchName.startsWith(query)) return 2;
-    return project.searchName.includes(query) ? 1 : 0;
-  }
-
   function summary() {
     const mapped = projects.filter((project) => project.point).length;
     const counts = [[mapped, "Mapped projects"], [projects.length - mapped, "Directory only"]];
@@ -104,7 +100,10 @@
     fitResults.disabled = !matches.some((project) => project.point);
     list.replaceChildren();
     if (!matches.length) {
-      list.append(node("p", "empty", data ? "No projects match these filters." : "Project records could not be loaded."));
+      const message = mappedOnly.checked
+        ? "No mapped projects match these filters. Turn off the location filter to include directory-only records."
+        : "No projects match these filters.";
+      list.append(node("p", "empty", data ? message : "Project records could not be loaded."));
       return;
     }
     const rows = document.createDocumentFragment();
@@ -140,10 +139,15 @@
     const words = query ? query.split(" ") : [];
     matches = projects.filter((project) => (filter === "all" || project.status === filter)
       && (technology.value === "all" || project.tech === technology.value)
+      && (!mappedOnly.checked || project.point)
       && words.every((word) => project.searchText.includes(word)));
-    if (query) matches.sort((a, b) => matchScore(b, query) - matchScore(a, query));
+    matches.sort((a, b) => {
+      const byName = a.name.localeCompare(b.name);
+      if (sort.value === "name") return byName;
+      return (sort.value === "capacity-asc" ? a.mw - b.mw : b.mw - a.mw) || byName;
+    });
     if (!detail.hidden && (!selection || !matches.includes(selection))) closeDetail(false);
-    clearFilters.hidden = !search.value && filter === "all" && technology.value === "all";
+    clearFilters.hidden = !search.value && filter === "all" && technology.value === "all" && !mappedOnly.checked;
     renderList();
     list.scrollTop = 0;
     redraw();
@@ -504,10 +508,13 @@
   renderList();
   search.addEventListener("input", updateFilters);
   technology.addEventListener("change", updateFilters);
+  sort.addEventListener("change", updateFilters);
+  mappedOnly.addEventListener("change", updateFilters);
   for (const button of statusButtons) button.addEventListener("click", () => setStatus(button.dataset.filter));
   clearFilters.addEventListener("click", () => {
     search.value = "";
     technology.value = "all";
+    mappedOnly.checked = false;
     setStatus("all");
     search.focus();
   });

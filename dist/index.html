@@ -68,6 +68,14 @@
           <button type="button" data-filter="development" aria-pressed="false">In development</button>
           <button type="button" data-filter="other" aria-pressed="false">Other status</button>
         </div>
+        <label class="technology-label" for="project-sort">Sort projects
+          <select id="project-sort">
+            <option value="capacity-desc">Capacity: high to low</option>
+            <option value="capacity-asc">Capacity: low to high</option>
+            <option value="name">Name: A–Z</option>
+          </select>
+        </label>
+        <label class="mapped-filter"><input id="mapped-only" type="checkbox"> Only projects with map locations</label>
         <div class="directory-actions">
           <button id="fit-results" type="button" disabled>Fit results on map</button>
           <button id="clear-filters" type="button" hidden>Clear filters</button>
