@@ -37,6 +37,7 @@
   const technology = get("technology");
   const sort = get("project-sort");
   const mappedOnly = get("mapped-only");
+  const inViewOnly = get("in-view-only");
   let matches = projects;
   let selection = null;
   let selectionTrigger = null;
@@ -49,6 +50,13 @@
   let scaleY = 1;
   let zoom = 1;
   let center = geo ? [geo.width / 2, geo.height / 2] : [0, 0];
+  let viewportProjects = [];
+  let previousView = null;
+  let revealed = new Set();
+  let revealUntil = 0;
+  let revealTimer;
+  let directoryKey = null;
+  const zoomHelp = "Zoom in to separate nearby projects. No extra records are added.";
 
   function node(tag, className, value) {
     const element = document.createElement(tag);
@@ -97,7 +105,9 @@
   }
 
   function renderList() {
-    get("result-count").textContent = data ? number.format(matches.length) + (matches.length === 1 ? " project" : " projects") : "";
+    const directoryProjects = inViewOnly.checked ? matches.filter(project => viewportProjects.includes(project)) : matches;
+    get("result-count").textContent = data ? number.format(directoryProjects.length)
+      + (directoryProjects.length === 1 ? " project" : " projects") + (inViewOnly.checked ? " in view" : "") : "";
     fitResults.disabled = !matches.some((project) => project.point);
     const mapped = matches.filter((project) => project.point).length;
     const sourceLabel = technology.value === "all" ? "All sources" : technologies[technology.value][0];
@@ -105,15 +115,17 @@
       + (matches.length > mapped ? " · " + (matches.length - mapped) + " directory only" : "")
       + (mapped ? "" : ". No map locations for these filters; see the directory.");
     list.replaceChildren();
-    if (!matches.length) {
-      const message = mappedOnly.checked
+    if (!directoryProjects.length) {
+      const message = inViewOnly.checked
+        ? "No matching projects in this map area. Pan, zoom out, or turn off ‘List only this map area’."
+        : mappedOnly.checked
         ? "No mapped projects match these filters. Turn off the location filter to include directory-only records."
         : "No projects match these filters.";
       list.append(node("p", "empty", data ? message : "Project records could not be loaded."));
       return;
     }
     const rows = document.createDocumentFragment();
-    for (const project of matches) {
+    for (const project of directoryProjects) {
       const row = node("button", "project-row");
       row.type = "button";
       row.dataset.projectId = project.id;
@@ -154,7 +166,11 @@
       return (sort.value === "capacity-asc" ? a.mw - b.mw : b.mw - a.mw) || byName;
     });
     if (!detail.hidden && (!selection || !matches.includes(selection))) closeDetail(false);
-    clearFilters.hidden = !search.value && filter === "all" && technology.value === "all" && !mappedOnly.checked;
+    clearFilters.hidden = !search.value && filter === "all" && technology.value === "all" && !mappedOnly.checked && !inViewOnly.checked;
+    previousView = null;
+    revealed.clear();
+    get("view-change").textContent = zoomHelp;
+    directoryKey = null;
     renderList();
     list.scrollTop = 0;
     redraw();
@@ -261,7 +277,9 @@
     close.append(icon("close"));
     close.addEventListener("click", () => closeDetail(true));
     const heading = node("h2", "", number.format(group.length) + " projects");
-    const caption = node("p", "", "Choose a project in this area.");
+    const operating = group.filter(({ project }) => project.status === "operating").length;
+    const caption = node("p", "", operating + " operating · " + (group.length - operating)
+      + " other / in development. These are grouped by proximity, not a single power plant. Choose a project for its source.");
     const members = node("div", "group-projects");
     for (const { project } of group) {
       const button = node("button", "group-project");
@@ -329,6 +347,10 @@
       grid.append(svg("line", { x1: 0, x2: geo.width, y1: y, y2: y }));
     }
     basemap.append(grid, svg("path", { class: "country-boundary", d: path }));
+    const locator = get("locator-map");
+    locator.setAttribute("viewBox", "0 0 " + geo.width + " " + geo.height);
+    locator.append(svg("path", { d: path, class: "locator-country", "fill-rule": "evenodd" }),
+      svg("rect", { id: "locator-frame", class: "locator-frame", rx: 4 }));
     for (const [label, lon, lat] of [["CHINA", 86.20, 29.93], ["INDIA", 82.14, 26.94], ["NEPAL", 83.68, 28.85]]) {
       const [x, y] = projectPoint(lon, lat);
       const word = svg("text", { x, y, class: "map-word" + (label === "NEPAL" ? " country-label" : "") });
@@ -383,6 +405,59 @@
     });
   }
 
+  function updateViewContext(groups, tx, ty, sx, sy) {
+    viewportProjects = groups.flatMap(group => group.map(entry => entry.project));
+    const singles = groups.filter(group => group.length === 1).map(group => group[0].project);
+    const clusterCount = groups.length - singles.length;
+    const counts = viewportProjects.reduce((result, project) => {
+      result[project.status] = (result[project.status] || 0) + 1;
+      return result;
+    }, {});
+    get("view-title").textContent = zoom <= 1.05 ? "Nepal overview" : "Current map area";
+    get("view-zoom").textContent = number.format(Math.round(zoom * 10) / 10) + "× zoom";
+    get("view-counts").textContent = viewportProjects.length + (viewportProjects.length === 1 ? " project" : " projects")
+      + " in frame · " + singles.length + (singles.length === 1 ? " individual pin" : " individual pins")
+      + " · " + clusterCount + (clusterCount === 1 ? " group" : " groups");
+    const placeCounts = new Map();
+    for (const project of viewportProjects) {
+      const places = [...project.area.matchAll(/\(([^()]+)\)/g)].map(match => match[1].trim());
+      for (const place of new Set(places)) placeCounts.set(place, (placeCounts.get(place) || 0) + 1);
+    }
+    const places = [...placeCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3).map(([place]) => place);
+    get("view-locations").textContent = (counts.operating || 0) + " operating · " + (counts.development || 0)
+      + " in development" + (counts.other ? " · " + counts.other + " other status" : "")
+      + (places.length && zoom >= 1.8 ? ". Locations include " + places.join(", ") + "." : "");
+
+    if (previousView && zoom > previousView.zoom + .001) {
+      revealed = new Set(singles.filter(project => previousView.grouped.has(project.id)).map(project => project.id));
+      revealUntil = Date.now() + 3200;
+      clearTimeout(revealTimer);
+      revealTimer = setTimeout(() => {
+        revealed.clear();
+        markers.querySelectorAll(".newly-revealed").forEach(marker => marker.classList.remove("newly-revealed"));
+      }, 3200);
+      get("view-change").textContent = revealed.size
+        ? "Last zoom: " + revealed.size + (revealed.size === 1 ? " project separated" : " projects separated")
+          + " from groups into individual pins, outlined in amber. These are existing records."
+        : "Zoomed in: groups separate as space opens up. Project names appear where there is room.";
+    } else if (previousView && zoom < previousView.zoom - .001) {
+      revealed.clear();
+      get("view-change").textContent = "Zoomed out: nearby projects combine into numbered groups. Select a group to see every member.";
+    }
+    previousView = { zoom, grouped: new Set(groups.filter(group => group.length > 1).flatMap(group => group.map(entry => entry.project.id))) };
+    const frame = get("locator-frame");
+    const left = Math.max(0, -tx / sx), top = Math.max(0, -ty / sy);
+    frame.setAttribute("x", left);
+    frame.setAttribute("y", top);
+    frame.setAttribute("width", Math.max(0, Math.min(geo.width, (width - tx) / sx) - left));
+    frame.setAttribute("height", Math.max(0, Math.min(geo.height, (height - ty) / sy) - top));
+    const key = viewportProjects.map(project => project.id).sort().join(",");
+    if (inViewOnly.checked && key !== directoryKey) {
+      directoryKey = key;
+      renderList();
+    }
+  }
+
   function renderMap() {
     const sx = scaleX * zoom;
     const sy = scaleY * zoom;
@@ -393,23 +468,62 @@
     const tx = width / 2 - center[0] * sx;
     const ty = height / 2 - center[1] * sy;
     surface.style.transform = "matrix(" + [sx, 0, 0, sy, tx, ty].join(",") + ")";
+    surface.classList.toggle("local-view", zoom >= 2);
     get("zoom-in").disabled = zoom >= maxZoom;
     get("zoom-out").disabled = zoom <= 1;
 
-    const radius = zoom < 2 ? 42 : 36;
+    const radius = zoom < 2 ? 62 : 54;
     const groups = [];
-    for (const project of matches) {
+    const matched = new Set(matches);
+    // Keep group membership independent of the directory's chosen sort order.
+    for (const project of projects) {
+      if (!matched.has(project)) continue;
       if (!project.point) continue;
       const x = project.point[0] * sx + tx;
       const y = project.point[1] * sy + ty;
-      if (x < -20 || x > width + 20 || y < -20 || y > height + 20) continue;
+      if (x < 0 || x > width || y < 0 || y > height) continue;
       const group = project === selection ? undefined : groups.find(entries =>
         entries[0].project !== selection && Math.hypot(entries[0].x - x, entries[0].y - y) < radius);
       if (group) group.push({ project, x, y });
       else groups.push([{ project, x, y }]);
     }
 
+    // Averaging a group's pins can bring its center close to another group.
+    // Merge those groups as well, so the larger count badges do not overlap.
+    const groupCenter = group => [group.reduce((sum, entry) => sum + entry.x, 0) / group.length,
+      group.reduce((sum, entry) => sum + entry.y, 0) / group.length];
+    let merged = true;
+    while (merged) {
+      merged = false;
+      for (let i = 0; i < groups.length && !merged; i++) {
+        if (groups[i].some(entry => entry.project === selection)) continue;
+        const [x, y] = groupCenter(groups[i]);
+        for (let j = i + 1; j < groups.length; j++) {
+          if (groups[j].some(entry => entry.project === selection)) continue;
+          const [otherX, otherY] = groupCenter(groups[j]);
+          if (Math.hypot(x - otherX, y - otherY) >= radius) continue;
+          groups[i].push(...groups[j]);
+          groups.splice(j, 1);
+          merged = true;
+          break;
+        }
+      }
+    }
+
+    updateViewContext(groups, tx, ty, sx, sy);
     const previous = document.activeElement?.dataset.marker;
+    const mapRect = map.getBoundingClientRect();
+    const occupied = [...document.querySelectorAll(".map-top, .map-source-controls, .map-bottom, .zoom-controls, .project-detail:not([hidden])")]
+      .filter(element => element.getClientRects().length).map(element => {
+        const rect = element.getBoundingClientRect();
+        return { x: rect.left - mapRect.left - 5, y: rect.top - mapRect.top - 5, w: rect.width + 10, h: rect.height + 10 };
+      });
+    const overlaps = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    const pinBoxes = groups.map(group => {
+      const w = group.length > 1 ? 50 : 34, h = group.length > 1 ? 46 : 34;
+      return { x: group.reduce((s, e) => s + e.x, 0) / group.length - w / 2,
+        y: group.reduce((s, e) => s + e.y, 0) / group.length - h / 2, w, h };
+    });
     const pins = document.createDocumentFragment();
     for (const group of groups) {
       const { project } = group[0];
@@ -419,7 +533,9 @@
       const mixedStatus = group.some(({ project: entry }) => entry.status !== project.status);
       const marker = node("button", "marker " + (mixedTech ? "tech-mixed" : "tech-" + project.tech)
         + " " + (mixedStatus ? "status-mixed" : project.status)
-        + (cluster ? " cluster" : " glyph") + (project === selection ? " selected" : ""), cluster ? count : "");
+        + (cluster ? " cluster" : " glyph") + (project === selection ? " selected" : "")
+        + (!cluster && revealed.has(project.id) && Date.now() < revealUntil ? " newly-revealed" : ""));
+      if (cluster) marker.append(node("strong", "cluster-count", count), node("small", "cluster-unit", "projects"));
       if (!cluster) marker.append(icon(technologies[project.tech][1]));
       marker.type = "button";
       marker.dataset.marker = cluster ? "group-" + project.id : project.id;
@@ -427,6 +543,37 @@
       const y = group.reduce((sum, entry) => sum + entry.y, 0) / count;
       marker.style.left = x + "px";
       marker.style.top = y + "px";
+      if (!cluster && (zoom >= 2.2 || project === selection)) {
+        const labelWidth = Math.min(170, Math.max(110, project.name.length * 6.5));
+        for (const [side, shift] of [["right", 0], ["left", 0], ["right", -35], ["left", -35], ["right", 35], ["left", 35]]) {
+          const box = { x: side === "right" ? x + 19 : x - 19 - labelWidth, y: y + shift - 13, w: labelWidth, h: 26 };
+          if (box.x < 8 || box.y < 8 || box.x + box.w > width - 8 || box.y + box.h > height - 8
+            || occupied.some(rect => overlaps(box, rect)) || pinBoxes.some(rect => overlaps(box, rect))) continue;
+          const label = node("span", "pin-label " + side);
+          label.style.width = labelWidth + "px";
+          label.style.setProperty("--label-shift", shift + "px");
+          if (shift) {
+            const dx = side === "right" ? 19 : -19;
+            const distance = Math.hypot(dx, shift);
+            const leader = node("span", "label-leader");
+            leader.style.left = "calc(50% + " + dx / distance * 12 + "px)";
+            leader.style.top = "calc(50% + " + shift / distance * 12 + "px)";
+            leader.style.width = distance - 12 + "px";
+            leader.style.transform = "rotate(" + Math.atan2(shift, dx) + "rad)";
+            marker.append(leader);
+          }
+          label.append(node("strong", "", project.name), node("small", "", capacity(project) + " · " + statusLabels[project.status]));
+          marker.append(label);
+          occupied.push(box);
+          break;
+        }
+      }
+      if (!cluster && !marker.querySelector(".pin-label")) {
+        const label = node("span", "pin-label on-demand " + (x > width / 2 ? "left" : "right"));
+        label.style.width = Math.min(210, width - 50) + "px";
+        label.append(node("strong", "", project.name), node("small", "", capacity(project) + " · " + statusLabels[project.status]));
+        marker.append(label);
+      }
       marker.title = cluster ? count + " projects · Explore this area" : [project.name, statusLabels[project.status], capacity(project)].join(" · ");
       marker.setAttribute("aria-label", marker.title);
       marker.addEventListener("click", () => {
@@ -523,11 +670,17 @@
   });
   sort.addEventListener("change", updateFilters);
   mappedOnly.addEventListener("change", updateFilters);
+  inViewOnly.addEventListener("change", () => {
+    directoryKey = null;
+    renderList();
+    clearFilters.hidden = !search.value && filter === "all" && technology.value === "all" && !mappedOnly.checked && !inViewOnly.checked;
+  });
   for (const button of statusButtons) button.addEventListener("click", () => setStatus(button.dataset.filter));
   clearFilters.addEventListener("click", () => {
     search.value = "";
     technology.value = "all";
     mappedOnly.checked = false;
+    inViewOnly.checked = false;
     setStatus("all");
     search.focus();
   });

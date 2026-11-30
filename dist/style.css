@@ -99,7 +99,22 @@ h1 span { color: var(--orange); }
 .sidebar-footer a { margin-left: auto; }
 .empty { font-size: 13px; color: var(--muted); padding: 10px 3px; }
 
-.map-panel { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(ellipse at 45% 45%, #d5cdb2, #bbb99f); min-width: 0; }
+.map-panel { position: relative; display: flex; flex-direction: column; isolation: isolate; overflow: hidden; background: radial-gradient(ellipse at 45% 45%, #d5cdb2, #bbb99f); min-width: 0; }
+.map-stage { position: relative; min-height: 340px; flex: 1; }
+.view-context { display: flex; gap: 18px; align-items: center; padding: 12px 18px; border-top: 1px solid #b5b9a1; background: #faf9ef; flex-shrink: 0; }
+.view-copy { flex: 1; min-width: 0; }
+.view-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; font-size: 16px; }
+#view-zoom { color: var(--muted); font-size: 13px; }
+.view-context p { margin: 4px 0; font-size: 13px; line-height: 1.45; }
+#view-locations { color: var(--muted); }
+#view-change { color: #725122; }
+.view-list-toggle { display: inline-flex; align-items: center; gap: 7px; margin-top: 5px; font-size: 14px; font-weight: 700; cursor: pointer; }
+.view-list-toggle input { width: 16px; height: 16px; accent-color: #32534e; margin: 0; }
+.locator { width: 135px; margin: 0; flex-shrink: 0; }
+.locator svg { display: block; width: 100%; height: 74px; border: 1px solid #d5d8c7; border-radius: 6px; background: #eeeee1; }
+.locator figcaption { font-size: 12px; color: var(--muted); margin-top: 4px; text-align: center; }
+.locator-country { fill: #c1cab0; stroke: #7b8969; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.locator-frame { fill: #b3661525; stroke: #975410; stroke-width: 2; vector-effect: non-scaling-stroke; }
 .map-viewport { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: pan-y pinch-zoom; }
 .map-viewport:focus-visible { outline-offset: -3px; }
 .map-viewport.dragging { cursor: grabbing; }
@@ -113,6 +128,7 @@ h1 span { color: var(--orange); }
 .country-boundary { fill: none; stroke: #3f4b35; stroke-width: 1.4; stroke-opacity: .82; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .map-word { fill: #494e3a; opacity: .88; font-size: 21px; font-weight: 700; letter-spacing: 8px; text-anchor: middle; paint-order: stroke; stroke: #e2dbc0; stroke-width: 2px; }
 .map-word.country-label { fill: #37442c; font-size: 27px; letter-spacing: 12px; opacity: .79; }
+.local-view .map-word { display: none; }
 .map-top, .map-bottom { position: absolute; left: 18px; right: 18px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none; }
 .map-top { top: 17px; }
 .map-bottom { bottom: 14px; align-items: flex-end; }
@@ -156,7 +172,24 @@ h1 span { color: var(--orange); }
 .marker { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; display: grid; place-items: center; border: 1.5px solid #fbf7e6; background: var(--tech-color); color: #fffdf2; padding: 0; width: 23px; height: 23px; border-radius: 7px 7px 7px 3px; box-shadow: 0 2px 3px #30291e75; font-size: 11px; font-weight: 700; }
 .marker.glyph svg { width: 14px; height: 14px; stroke-width: 2; }
 .marker.development { background: var(--tech-light); color: var(--tech-color); border: 1.5px dashed var(--tech-color); }
-.marker.cluster { height: 28px; min-width: 29px; width: auto; padding: 0 5px; border-radius: 6px; box-shadow: 2px 2px 0 #fff8df, 3px 4px 4px #3e392f75; }
+.marker.cluster { height: 40px; min-width: 48px; width: auto; padding: 3px 5px; gap: 0; border-radius: 7px; box-shadow: 2px 2px 0 #fff8df, 3px 4px 4px #3e392f75; }
+.cluster-count { font-size: 15px; line-height: 1; }
+.cluster-unit { font-size: 10px; line-height: 1; font-weight: 500; }
+.pin-label { position: absolute; top: calc(50% + var(--label-shift, 0px)); transform: translateY(-50%); padding: 5px 7px; border: 1px solid #a9b298; border-radius: 5px; background: #fffef6f5; color: #252b20; text-align: left; box-shadow: 0 2px 5px #252b201a; z-index: 1; }
+.label-leader { position: absolute; height: 1px; background: #68745a; transform-origin: 0 50%; pointer-events: none; }
+.pin-label.right { left: calc(100% + 8px); }
+.pin-label.left { right: calc(100% + 8px); }
+.pin-label strong, .pin-label small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pin-label strong { font-size: 13px; line-height: 1.2; }
+.pin-label small { margin-top: 3px; font-size: 11px; font-weight: 500; }
+.pin-label:not(.on-demand) small { display: none; }
+.pin-label.on-demand { display: none; }
+.marker:hover .pin-label, .marker:focus-visible .pin-label { display: block; z-index: 2; }
+.marker:hover .pin-label strong, .marker:focus-visible .pin-label strong { white-space: normal; }
+.marker:hover .pin-label small, .marker:focus-visible .pin-label small { display: block; }
+.marker.newly-revealed { outline: 3px solid #b97619; outline-offset: 4px; animation: reveal-pin 1s ease-out 2; }
+@keyframes reveal-pin { from { outline-offset: 2px; } to { outline-offset: 7px; } }
+@media (prefers-reduced-motion: reduce) { .marker.newly-revealed { animation: none; } }
 .marker.cluster.status-mixed { border-bottom-color: #dfb272; }
 .marker:hover, .marker:focus-visible, .marker.selected { z-index: 1; box-shadow: 0 0 0 3px #fff5d2dc, 0 2px 4px #2b261b77; }
 .marker.selected { width: 30px; height: 30px; }
@@ -319,7 +352,11 @@ dialog::backdrop { background: #222718a0; }
   .metric { padding: 6px 10px; }
   .metric strong { font-size: 18px; }
   .metric small { font-size: 10px; margin-top: 2px; }
-  .map-panel { order: 1; height: clamp(360px, 59dvh, 520px); }
+  .map-panel { order: 1; height: auto; }
+  .map-stage { flex: none; height: clamp(420px, 65dvh, 580px); }
+  .view-context { gap: 10px; padding: 12px; align-items: flex-start; }
+  .locator { width: 83px; }
+  .locator svg { height: 55px; }
   .map-top, .map-bottom { left: 8px; right: 8px; }
   .map-top { top: 8px; }
   .map-source-controls { top: 66px; left: 8px; right: 49px; max-width: calc(100% - 57px); padding: 7px; }
