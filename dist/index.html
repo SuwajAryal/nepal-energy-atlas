@@ -95,7 +95,8 @@
         <div id="markers" class="markers"></div>
       </div>
       <div class="map-top">
-        <div class="map-label"><svg><use href="#mountain"/></svg><span><strong>Nepal</strong><small id="map-mode">SHADED RELIEF</small></span></div>
+        <div id="nepal-label" class="map-label"><svg><use href="#mountain"/></svg><span><strong>Nepal</strong><small id="map-mode">SHADED RELIEF</small></span></div>
+        <button type="button" id="back-to-nepal" class="map-label" hidden><svg aria-hidden="true"><use href="#reset"/></svg>Back to Nepal</button>
         <div class="map-actions">
           <a class="terrain-toggle google-link" href="https://www.google.com/maps/@?api=1&amp;map_action=map&amp;center=28.35%2C84.15&amp;zoom=7&amp;basemap=terrain" target="_blank" rel="noopener"><svg><use href="#pin"/></svg><span>Google Maps</span></a>
           <button id="terrain-toggle" class="terrain-toggle" aria-pressed="true"><svg><use href="#layers"/></svg><span>Terrain</span></button>
@@ -123,7 +124,7 @@
           <h2>Map symbols</h2>
           <div class="legend-types"><span class="tech-hydro"><svg><use href="#hydro"/></svg>Hydro</span><span class="tech-solar"><svg><use href="#sun"/></svg>Solar</span><span class="tech-bioenergy"><svg><use href="#leaf"/></svg>Bioenergy</span></div>
           <div><i class="legend-chip"></i> Operating <i class="legend-chip outline"></i> Licensed</div>
-          <div class="legend-note">Group numbers count projects, not MW.</div>
+          <div class="legend-note">Select a group to zoom into its projects.</div>
         </aside>
         <div class="credits"><a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen / AWS</a><span>·</span><a href="https://www.geoboundaries.org/api/current/gbOpen/NPL/ADM0/" target="_blank" rel="noopener">geoBoundaries</a></div>
       </div>
@@ -135,7 +136,7 @@
           <div class="view-heading"><strong id="view-title">Nepal overview</strong><span id="view-zoom">1×</span></div>
           <p id="view-counts"></p>
           <p id="view-locations"></p>
-          <p id="view-change" role="status">Zoom in to separate nearby projects. No extra records are added.</p>
+          <p id="view-change" role="status">Select a numbered group to zoom in and see only its projects.</p>
           <label class="view-list-toggle"><input id="in-view-only" type="checkbox"> List only this map area</label>
         </div>
         <figure class="locator"><svg id="locator-map" role="img" aria-label="Current map frame within Nepal"></svg><figcaption>Your view in Nepal</figcaption></figure>

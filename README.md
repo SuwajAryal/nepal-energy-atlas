@@ -23,6 +23,8 @@ Use **Fit results on map** to frame the current filters. A project card’s perm
 
 ## Project records
 
+Select a numbered group on the Nepal overview to fit its projects on the map. The directory and map filters then apply within that group. Select a smaller group to narrow the view again. Projects that still share a marker can be opened from its member list. **Back to Nepal** restores the national map and keeps your source, status and search filters.
+
 Use the directory to sort projects by capacity or name, combine search with energy-source and status filters, or show only projects with map locations. Clearing filters keeps your chosen sort order. Capacity sorting uses the cited project capacity, not electricity generation.
 
 As you zoom, numbered groups separate into individual project pins. Pins that separate from a group receive a brief amber outline, with a text explanation (including a reduced-motion alternative). Close-up views show project names where labels fit; hovering or focusing an individual pin reveals its name, capacity and status. The area summary counts projects whose coordinates fall inside the map frame, including those underneath controls. It shows a Nepal locator and locations taken from the existing project records. Enable **List only this map area** to make the directory follow panning and zooming. These are views of the same sourced snapshot; zooming does not load new project records. Changing directory sort order does not change the map's groups.

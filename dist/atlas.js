@@ -51,12 +51,13 @@
   let zoom = 1;
   let center = geo ? [geo.width / 2, geo.height / 2] : [0, 0];
   let viewportProjects = [];
+  let focusedProjects = null;
   let previousView = null;
   let revealed = new Set();
   let revealUntil = 0;
   let revealTimer;
   let directoryKey = null;
-  const zoomHelp = "Zoom in to separate nearby projects. No extra records are added.";
+  const zoomHelp = "Select a numbered group to zoom in and see only its projects.";
 
   function node(tag, className, value) {
     const element = document.createElement(tag);
@@ -107,11 +108,11 @@
   function renderList() {
     const directoryProjects = inViewOnly.checked ? matches.filter(project => viewportProjects.includes(project)) : matches;
     get("result-count").textContent = data ? number.format(directoryProjects.length)
-      + (directoryProjects.length === 1 ? " project" : " projects") + (inViewOnly.checked ? " in view" : "") : "";
+      + (directoryProjects.length === 1 ? " project" : " projects") + (inViewOnly.checked ? " in view" : focusedProjects ? " in group" : "") : "";
     fitResults.disabled = !matches.some((project) => project.point);
     const mapped = matches.filter((project) => project.point).length;
     const sourceLabel = technology.value === "all" ? "All sources" : technologies[technology.value][0];
-    get("map-results").textContent = sourceLabel + " · " + mapped + " matching map locations"
+    get("map-results").textContent = sourceLabel + " · " + mapped + (focusedProjects ? " matching in selected group" : " matching map locations")
       + (matches.length > mapped ? " · " + (matches.length - mapped) + " directory only" : "")
       + (mapped ? "" : ". No map locations for these filters; see the directory.");
     list.replaceChildren();
@@ -120,6 +121,7 @@
         ? "No matching projects in this map area. Pan, zoom out, or turn off ‘List only this map area’."
         : mappedOnly.checked
         ? "No mapped projects match these filters. Turn off the location filter to include directory-only records."
+        : focusedProjects ? "No projects in this group match these filters. Change a filter or choose Back to Nepal."
         : "No projects match these filters.";
       list.append(node("p", "empty", data ? message : "Project records could not be loaded."));
       return;
@@ -156,7 +158,8 @@
     for (const button of sourceButtons) button.setAttribute("aria-pressed", String(button.dataset.mapSource === technology.value));
     const query = searchKey(search.value);
     const words = query ? query.split(" ") : [];
-    matches = projects.filter((project) => (filter === "all" || project.status === filter)
+    matches = projects.filter((project) => (!focusedProjects || focusedProjects.has(project))
+      && (filter === "all" || project.status === filter)
       && (technology.value === "all" || project.tech === technology.value)
       && (!mappedOnly.checked || project.point)
       && words.every((word) => project.searchText.includes(word)));
@@ -169,7 +172,7 @@
     clearFilters.hidden = !search.value && filter === "all" && technology.value === "all" && !mappedOnly.checked && !inViewOnly.checked;
     previousView = null;
     revealed.clear();
-    get("view-change").textContent = zoomHelp;
+    get("view-change").textContent = focusedProjects ? "The map and directory show projects from the selected group." : zoomHelp;
     directoryKey = null;
     renderList();
     list.scrollTop = 0;
@@ -292,19 +295,7 @@
       button.addEventListener("click", () => chooseProject(project, trigger, true));
       members.append(button);
     }
-    const explore = node("button", "group-zoom", "Zoom into this area");
-    explore.type = "button";
-    explore.disabled = zoom >= maxZoom;
-    explore.addEventListener("click", () => {
-      center = [
-        group.reduce((sum, entry) => sum + entry.project.point[0], 0) / group.length,
-        group.reduce((sum, entry) => sum + entry.project.point[1], 0) / group.length
-      ];
-      closeDetail(false);
-      setZoom(zoom * 2);
-      map.focus({ preventScroll: true });
-    });
-    detail.replaceChildren(close, heading, caption, explore, members);
+    detail.replaceChildren(close, heading, caption, members);
     detail.hidden = false;
     redraw();
     detail.focus({ preventScroll: true });
@@ -368,9 +359,12 @@
   }
 
   function fit() {
+    focusedProjects = null;
     zoom = 1;
     center = [geo.width / 2, geo.height / 2];
-    redraw();
+    closeDetail(false);
+    updateFilters();
+    map.focus({ preventScroll: true });
   }
 
   function fitMatchingProjects() {
@@ -383,9 +377,22 @@
     const north = Math.min(...ys);
     const south = Math.max(...ys);
     center = [(west + east) / 2, (north + south) / 2];
-    zoom = Math.max(1, Math.min(6, width * .78 / ((east - west) * scaleX),
+    zoom = Math.max(1, Math.min(focusedProjects ? maxZoom : 6, width * .78 / ((east - west) * scaleX),
       height * .68 / ((south - north) * scaleY)));
     redraw();
+  }
+
+  function focusGroup(group, trigger) {
+    // At the finest available grouping, keep even coincident records selectable.
+    if (focusedProjects && group.length === matches.length) {
+      showGroup(group, trigger);
+      return;
+    }
+    focusedProjects = new Set(group.map(entry => entry.project));
+    closeDetail(false);
+    updateFilters();
+    fitMatchingProjects();
+    map.focus({ preventScroll: true });
   }
 
   function setZoom(next, x = width / 2, y = height / 2) {
@@ -413,7 +420,11 @@
       result[project.status] = (result[project.status] || 0) + 1;
       return result;
     }, {});
-    get("view-title").textContent = zoom <= 1.05 ? "Nepal overview" : "Current map area";
+    const overview = !focusedProjects && zoom === 1;
+    get("back-to-nepal").hidden = overview;
+    get("nepal-label").hidden = !overview;
+    get("view-title").textContent = focusedProjects ? "Selected group · " + focusedProjects.size + " projects"
+      : overview ? "Nepal overview" : "Current map area";
     get("view-zoom").textContent = number.format(Math.round(zoom * 10) / 10) + "× zoom";
     get("view-counts").textContent = viewportProjects.length + (viewportProjects.length === 1 ? " project" : " projects")
       + " in frame · " + singles.length + (singles.length === 1 ? " individual pin" : " individual pins")
@@ -442,7 +453,7 @@
         : "Zoomed in: groups separate as space opens up. Project names appear where there is room.";
     } else if (previousView && zoom < previousView.zoom - .001) {
       revealed.clear();
-      get("view-change").textContent = "Zoomed out: nearby projects combine into numbered groups. Select a group to see every member.";
+      get("view-change").textContent = "Nearby projects share a numbered marker. " + zoomHelp;
     }
     previousView = { zoom, grouped: new Set(groups.filter(group => group.length > 1).flatMap(group => group.map(entry => entry.project.id))) };
     const frame = get("locator-frame");
@@ -472,7 +483,8 @@
     get("zoom-in").disabled = zoom >= maxZoom;
     get("zoom-out").disabled = zoom <= 1;
 
-    const radius = zoom < 2 ? 62 : 54;
+    const overviewRadius = Math.max(78, Math.min(width * .15, height * .32));
+    const radius = focusedProjects ? 54 : Math.max(54, overviewRadius / zoom);
     const groups = [];
     const matched = new Set(matches);
     // Keep group membership independent of the directory's chosen sort order.
@@ -574,11 +586,12 @@
         label.append(node("strong", "", project.name), node("small", "", capacity(project) + " · " + statusLabels[project.status]));
         marker.append(label);
       }
-      marker.title = cluster ? count + " projects · Explore this area" : [project.name, statusLabels[project.status], capacity(project)].join(" · ");
+      marker.title = cluster ? (focusedProjects && count === matches.length ? "List " : "Zoom into ") + count + " projects"
+        : [project.name, statusLabels[project.status], capacity(project)].join(" · ");
       marker.setAttribute("aria-label", marker.title);
       marker.addEventListener("click", () => {
         if (cluster) {
-          showGroup(group, marker);
+          focusGroup(group, marker);
         } else chooseProject(project, marker, false);
       });
       pins.append(marker);
@@ -600,6 +613,7 @@
     get("zoom-in").addEventListener("click", () => setZoom(zoom * 1.55));
     get("zoom-out").addEventListener("click", () => setZoom(zoom / 1.55));
     get("reset-map").addEventListener("click", fit);
+    get("back-to-nepal").addEventListener("click", fit);
     get("terrain-toggle").addEventListener("click", () => { terrain = !terrain; setTerrain(); });
     map.addEventListener("dblclick", (event) => {
       if (event.target.closest("button")) return;
