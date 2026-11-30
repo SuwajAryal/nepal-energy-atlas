@@ -197,6 +197,40 @@ dialog::backdrop { background: #222718a0; }
 .dialog-content a { color: #3d5439; font-weight: 700; }
 .source-links { padding-left: 18px; margin: 0; }
 
+.map-source-controls { position: absolute; top: 82px; left: 18px; right: 66px; width: fit-content; max-width: calc(100% - 84px); padding: 9px 11px; border: 1px solid #c7c9b4; border-radius: 10px; background: #faf9eff2; box-shadow: 0 3px 14px #252b2010; }
+.map-source-buttons, .pipeline-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.map-source-buttons button, .pipeline-filters button { display: inline-flex; align-items: center; gap: 5px; padding: 7px 10px; border: 1px solid #cbd0ba; border-radius: 7px; font-size: 14px; background: #faf9ef; }
+.map-source-buttons button[aria-pressed="true"], .pipeline-filters button[aria-pressed="true"] { color: #fffdf1; background: #32534e; border-color: #32534e; }
+.map-source-buttons button svg { width: 15px; height: 15px; }
+#map-results { margin: 7px 0 0; max-width: 60ch; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.map-panel:has(.project-detail:not([hidden])) .map-source-controls { display: none; }
+.proposed-section { padding: clamp(32px, 6vw, 78px) clamp(16px, 6vw, 85px); border-top: 1px solid #b7b9a2; background: #f7f5eb; }
+.proposed-section .energy-heading p { font-size: 16px; line-height: 1.5; max-width: 65ch; }
+.pipeline-guide { padding: 18px 20px; background: #e6ebdf; border-left: 3px solid #426447; border-radius: 0 8px 8px 0; font-size: 16px; line-height: 1.6; }
+.pipeline-guide p { margin: 5px 0 0; color: #485241; }
+.pipeline-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 25px; }
+#proposed-count, .pipeline-checked { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.pipeline-checked { margin: 12px 0 20px; }
+.proposed-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.proposal-card { min-width: 0; padding: clamp(18px, 2.5vw, 28px); border: 1px solid #d2d5c3; border-radius: 12px; background: #fffef7; }
+.proposal-tech { font-size: 14px; font-weight: 700; color: var(--tech-color, #32534e); }
+.proposal-heading h3 { margin: 8px 0; font: 400 clamp(29px, 3.2vw, 43px)/1.05 "Instrument Serif", Georgia, serif; letter-spacing: -.02em; }
+.proposal-location { margin: 0 0 20px; font-size: 16px; color: var(--muted); }
+.proposal-values { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 0 0 20px; }
+.proposal-metric dt { font-size: 14px; color: var(--muted); }
+.proposal-metric dd { margin: 7px 0; font-size: clamp(20px, 2.3vw, 29px); font-weight: 700; letter-spacing: -.035em; }
+.proposal-metric dd > span { display: block; margin-bottom: 7px; }
+.proposal-metric .citation { letter-spacing: normal; }
+.proposal-metric dd.unpublished { font-size: 16px; font-weight: 500; letter-spacing: 0; line-height: 1.5; }
+.proposal-card .citation { font-size: 13px; line-height: 1.5; }
+.proposal-stage { border-top: 1px solid var(--line); padding-top: 15px; }
+.proposal-stage strong { font-size: 14px; }
+.proposal-stage p { margin: 5px 0; font-size: 16px; line-height: 1.5; }
+.proposal-evidence { margin-top: 18px; font-size: 16px; line-height: 1.6; }
+.proposal-evidence summary { cursor: pointer; font-size: 14px; font-weight: 700; }
+.proposal-evidence p { color: var(--muted); margin: 10px 0; }
+.proposal-date { margin: 18px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+
 .energy-section { background: #eeeee1; border-top: 1px solid #b7b9a2; padding: clamp(30px, 6vw, 78px) clamp(16px, 6vw, 85px); }
 .energy-shell { max-width: 1280px; margin: auto; }
 .energy-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; margin: 0 0 20px; }
@@ -267,11 +301,11 @@ dialog::backdrop { background: #222718a0; }
 
 @media (max-width: 740px) {
   :root { --header: 57px; }
-  .site-header { padding-inline: 12px; }
+  .site-header { padding: 9px 12px; height: auto; min-height: var(--header); flex-wrap: wrap; }
   .brand { font-size: 14px; gap: 7px; }
   .brand-icon { width: 30px; height: 30px; }
   .sources-button { gap: 5px; padding: 7px; font-size: 10px; }
-  .header-links { gap: 4px; }
+  .header-links { gap: 10px; flex-wrap: wrap; }
   .energy-jump { font-size: 10px; gap: 3px; padding-inline: 3px; }
   .energy-jump span { max-width: 65px; }
   .methods-label { display: none; }
@@ -288,6 +322,10 @@ dialog::backdrop { background: #222718a0; }
   .map-panel { order: 1; height: clamp(360px, 59dvh, 520px); }
   .map-top, .map-bottom { left: 8px; right: 8px; }
   .map-top { top: 8px; }
+  .map-source-controls { top: 66px; left: 8px; right: 49px; max-width: calc(100% - 57px); padding: 7px; }
+  .map-source-buttons { gap: 4px; }
+  .map-source-buttons button { padding: 6px 8px; }
+  .proposed-grid { grid-template-columns: 1fr; }
   .map-bottom { bottom: 8px; }
   .zoom-controls { right: 8px; }
   .legend { padding: 6px 8px; }

@@ -14,6 +14,7 @@
   const fitResults = get("fit-results");
   const clearFilters = get("clear-filters");
   const statusButtons = [...document.querySelectorAll("[data-filter]")];
+  const sourceButtons = [...document.querySelectorAll("[data-map-source]")];
   const maxZoom = 16;
   const svgNS = "http://www.w3.org/2000/svg";
   const number = new Intl.NumberFormat("en", { maximumFractionDigits: 3 });
@@ -98,6 +99,11 @@
   function renderList() {
     get("result-count").textContent = data ? number.format(matches.length) + (matches.length === 1 ? " project" : " projects") : "";
     fitResults.disabled = !matches.some((project) => project.point);
+    const mapped = matches.filter((project) => project.point).length;
+    const sourceLabel = technology.value === "all" ? "All sources" : technologies[technology.value][0];
+    get("map-results").textContent = sourceLabel + " · " + mapped + " matching map locations"
+      + (matches.length > mapped ? " · " + (matches.length - mapped) + " directory only" : "")
+      + (mapped ? "" : ". No map locations for these filters; see the directory.");
     list.replaceChildren();
     if (!matches.length) {
       const message = mappedOnly.checked
@@ -135,6 +141,7 @@
   }
 
   function updateFilters() {
+    for (const button of sourceButtons) button.setAttribute("aria-pressed", String(button.dataset.mapSource === technology.value));
     const query = searchKey(search.value);
     const words = query ? query.split(" ") : [];
     matches = projects.filter((project) => (filter === "all" || project.status === filter)
@@ -494,6 +501,7 @@
   const sourcesDialog = get("sources-dialog");
   get("open-sources").addEventListener("click", () => sourcesDialog.showModal());
   get("directory-sources").addEventListener("click", () => sourcesDialog.showModal());
+  get("sources-proposed-link").addEventListener("click", () => sourcesDialog.close());
   detail.addEventListener("keydown", (event) => {
     if (event.key === "Escape") closeDetail(true);
   });
@@ -508,6 +516,11 @@
   renderList();
   search.addEventListener("input", updateFilters);
   technology.addEventListener("change", updateFilters);
+  for (const button of sourceButtons) button.addEventListener("click", () => {
+    technology.value = button.dataset.mapSource;
+    updateFilters();
+    fitMatchingProjects();
+  });
   sort.addEventListener("change", updateFilters);
   mappedOnly.addEventListener("change", updateFilters);
   for (const button of statusButtons) button.addEventListener("click", () => setStatus(button.dataset.filter));

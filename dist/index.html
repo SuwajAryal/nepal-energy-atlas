@@ -12,6 +12,7 @@
   <script defer src="other-projects.js"></script>
   <script defer src="atlas.js"></script>
   <script defer src="energy.js"></script>
+  <script defer src="proposed.js"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -36,6 +37,7 @@
   <header class="site-header">
     <a class="brand" href="./"><span class="brand-icon"><svg><use href="#mountain"/></svg></span><span>Nepal<span class="brand-accent"> Energy</span> Atlas</span></a>
     <nav class="header-links" aria-label="Atlas sections">
+      <a class="energy-jump" href="#proposed"><span>Proposed projects</span></a>
       <a class="energy-jump" href="#energy"><svg><use href="#chart"/></svg><span>Generation &amp; trade</span></a>
       <button id="open-sources" class="sources-button" type="button"><svg><use href="#book"/></svg><span>Sources<span class="methods-label"> &amp; methods</span></span></button>
     </nav>
@@ -99,6 +101,17 @@
           <div class="compass" aria-label="Map oriented north"><span>N</span><svg viewBox="0 0 20 24"><path d="m10 2 6 17-6-4-6 4Z"/><path d="M10 2v13l6 4Z" fill="#a5a795"/></svg></div>
         </div>
       </div>
+      <div class="map-source-controls" role="group" aria-label="Show energy sources on map">
+        <div class="map-source-buttons">
+          <button type="button" data-map-source="all" aria-pressed="true">All sources</button>
+          <button type="button" data-map-source="hydro" aria-pressed="false"><svg><use href="#hydro"/></svg>Hydro</button>
+          <button type="button" data-map-source="solar" aria-pressed="false"><svg><use href="#sun"/></svg>Solar</button>
+          <button type="button" data-map-source="bioenergy" aria-pressed="false">Bioenergy</button>
+          <button type="button" data-map-source="wind" aria-pressed="false">Wind + solar</button>
+          <button type="button" data-map-source="thermal" aria-pressed="false">Thermal</button>
+        </div>
+        <p id="map-results" aria-live="polite"></p>
+      </div>
       <div class="zoom-controls" aria-label="Map controls">
         <button id="zoom-in" aria-label="Zoom in" title="Zoom in"><svg><use href="#plus"/></svg></button>
         <button id="zoom-out" aria-label="Zoom out" title="Zoom out"><svg><use href="#minus"/></svg></button>
@@ -127,6 +140,26 @@
       <noscript><p>Enable JavaScript to explore the figures. <a href="https://www.nea.org.np/en/detail/annual-report-20252026">Open the source report</a>.</p></noscript>
     </div>
   </section>
+  <section class="proposed-section" id="proposed" aria-labelledby="proposed-title">
+    <div class="energy-shell">
+      <header class="energy-heading">
+        <div><div class="eyebrow"><svg><use href="#layers"/></svg> THE PROJECT PIPELINE</div><h2 id="proposed-title">Proposed &amp; upcoming<span>.</span></h2><p>What could generate Nepal’s electricity next, and what the original sources actually report.</p></div>
+        <a class="back-map" href="#project-map">Back to the map</a>
+      </header>
+      <div class="pipeline-guide"><strong>Plans, not electricity produced today.</strong><p>MW is planned generating capacity. GWh/year is a published estimate of yearly electricity generation. Project stages are attributed to each source; a survey application does not establish approval or construction. These selected projects are not a complete national pipeline and are not added to the production totals above.</p></div>
+      <div class="pipeline-toolbar">
+        <div class="pipeline-filters" role="group" aria-label="Filter proposed projects by energy source">
+          <button type="button" data-proposed-source="all" aria-pressed="true">All proposals</button>
+          <button type="button" data-proposed-source="hydro" aria-pressed="false">Hydropower</button>
+          <button type="button" data-proposed-source="solar" aria-pressed="false">Solar</button>
+        </div>
+        <p id="proposed-count" aria-live="polite"></p>
+      </div>
+      <p class="pipeline-checked">Sources checked 30 November 2026. Source dates and estimate assumptions are shown on each card.</p>
+      <div id="proposed-list" class="proposed-grid"></div>
+      <noscript><p>Enable JavaScript to see the cited project cards. Original sources: <a href="https://bgjcl.com/pages/salient-features">Budhigandaki</a>, <a href="https://uahel.com.np/post/upper-arun-hydro-electric-project">Upper Arun</a>, <a href="https://doed.gov.np/pages/appslsolar/">DoED solar survey applications</a>.</p></noscript>
+    </div>
+  </section>
   </main>
   <dialog id="sources-dialog" aria-labelledby="sources-title">
     <div class="dialog-heading"><h2 id="sources-title">Sources &amp; methods</h2><form method="dialog"><button class="icon-button" aria-label="Close sources"><svg><use href="#close"/></svg></button></form></div>
@@ -144,6 +177,8 @@
       <p>Each map glyph marks the midpoint of a published coordinate range. This represents the approximate project area. The non-hydro directory also includes selected records without usable coordinates and labels those entries. Capacity and project status come from the cited record. BS dates use Nepal’s Bikram Sambat calendar.</p>
       <h3>National generation and trade</h3>
       <p><a href="https://www.nea.org.np/en/detail/annual-report-20252026" target="_blank" rel="noopener">Nepal Electricity Authority · A Year in Review 2025/26 ↗</a> supplies the annual and monthly electricity figures. <a href="https://wecs.gov.np/source/ESR_2024.pdf" target="_blank" rel="noopener">WECS · Energy Sector Synopsis Report 2024 ↗</a> supplies the wider energy balance. Each table links to its relevant source page.</p>
+      <h3>Proposed &amp; upcoming projects</h3>
+      <p>The <a href="#proposed" id="sources-proposed-link">project pipeline section</a> cites government registers, project developers and multilateral institutions beside each capacity, generation estimate and stage. It is a selected reading list, separate from the mapped operating and construction-licence registers. Annual generation estimates are copied from the specified study or scenario, never calculated from MW. Conflicting figures and missing estimates are disclosed on the cards.</p>
       <h3>Terrain &amp; boundary</h3>
       <p>Shaded relief uses <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen Terrain Tiles on AWS ↗</a>. The Nepal boundary comes from <a href="https://www.geoboundaries.org/api/current/gbOpen/NPL/ADM0/" target="_blank" rel="noopener">geoBoundaries / Open Data Nepal ↗</a>, 2019 geometry, simplified and styled for display under CC BY 4.0.</p>
       <p><a href="https://github.com/SuwajAryal/nepal-energy-atlas" target="_blank" rel="noopener">Atlas source on GitHub ↗</a> · <a href="https://github.com/SuwajAryal/nepal-energy-atlas/issues" target="_blank" rel="noopener">Report a correction ↗</a></p>

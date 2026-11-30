@@ -30,6 +30,12 @@ Use the directory to sort projects by capacity or name, combine search with ener
 - [AEPC · Wind energy and hybrid projects](https://www.aepc.gov.np/pages/wind-energy) and [ADB · Chisapani wind–solar project](https://www.adb.org/news/nepals-largest-wind-solar-hybrid-power-system-switched-connect-small-village-world)
 - [Investment Board Nepal · Project status summary (PDF)](https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%AA%E0%A4%B0%E0%A4%BF%E0%A4%AF%E0%A5%8B%E0%A4%9C%E0%A4%A8%E0%A4%BE%E0%A4%B9%E0%A4%B0%E0%A5%81%E0%A4%95%E0%A5%8B%20%E0%A4%B5%E0%A4%BF%E0%A4%B5%E0%A4%B0%E0%A4%A3%20pdf_24mtewu.pdf)
 
+## Proposed and upcoming projects
+
+The separate pipeline section lists selected hydro and solar proposals with field-level primary-source links, reported stages, and expected annual generation where a source publishes it. Use its energy-source buttons to compare hydro or solar proposals. [Evidence and source discrepancies](docs/proposed-project-sources.md) records the study dates, scenarios and missing estimates. Proposals are excluded from national production totals and from the mapped registry counts.
+
+The map has direct Hydro, Solar and other source buttons. Selecting one shows only that technology in both the markers and directory, while keeping the existing search and status filters. The directory’s energy-source selector stays synchronized with these buttons.
+
 ## National energy figures
 
 [National dashboard data](dist/energy.js) covers annual electricity generation, monthly dispatch balance, cross-border trade, and installed capacity. The annual and monthly figures use separate Nepal Electricity Authority reporting tables. Seasonal figures group complete Nepali reporting months by their Gregorian start month. The wider national energy balance is reported in petajoules.
