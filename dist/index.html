@@ -34,6 +34,7 @@
     <symbol id="wind" viewBox="0 0 24 24"><path d="M3 8h12a3 3 0 1 0-3-3M2 12h17a3 3 0 1 1-3 3M4 17h7a2.5 2.5 0 1 1-2.5 2.5"/></symbol>
     <symbol id="chart" viewBox="0 0 24 24"><path d="M4 4v16h16m-12-4v-4m5 4V7m5 9V9"/></symbol>
   </svg>
+  <a class="skip-link" href="#map">Skip to interactive map</a>
   <header class="site-header">
     <a class="brand" href="./"><span class="brand-icon"><svg><use href="#mountain"/></svg></span><span>Nepal<span class="brand-accent"> Energy</span> Atlas</span></a>
     <nav class="header-links" aria-label="Atlas sections">
@@ -87,22 +88,6 @@
       <footer class="sidebar-footer"><svg><use href="#book"/></svg><button id="directory-sources" type="button">Project data sources</button><a href="#energy">Generation &amp; trade ↓</a></footer>
     </aside>
     <section class="map-panel" aria-label="Nepal energy project map">
-      <div class="map-stage">
-      <div id="map" class="map-viewport" tabindex="0" aria-label="Interactive map. Select the map to enable scroll zoom. Use arrow keys to pan, plus and minus to zoom, or Home to reset.">
-        <div id="map-surface" class="map-surface" aria-hidden="true">
-          <svg id="basemap" class="basemap"></svg>
-        </div>
-        <div id="markers" class="markers"></div>
-      </div>
-      <div class="map-top">
-        <div id="nepal-label" class="map-label"><svg><use href="#mountain"/></svg><span><strong>Nepal</strong><small id="map-mode">SHADED RELIEF</small></span></div>
-        <button type="button" id="back-to-nepal" class="map-label" hidden><svg aria-hidden="true"><use href="#reset"/></svg>Back to Nepal</button>
-        <div class="map-actions">
-          <a class="terrain-toggle google-link" href="https://www.google.com/maps/@?api=1&amp;map_action=map&amp;center=28.35%2C84.15&amp;zoom=7&amp;basemap=terrain" target="_blank" rel="noopener"><svg><use href="#pin"/></svg><span>Google Maps</span></a>
-          <button id="terrain-toggle" class="terrain-toggle" aria-pressed="true"><svg><use href="#layers"/></svg><span>Terrain</span></button>
-          <div class="compass" aria-label="Map oriented north"><span>N</span><svg viewBox="0 0 20 24"><path d="m10 2 6 17-6-4-6 4Z"/><path d="M10 2v13l6 4Z" fill="#a5a795"/></svg></div>
-        </div>
-      </div>
       <div class="map-source-controls" role="group" aria-label="Show energy sources on map">
         <div class="map-source-buttons">
           <button type="button" data-map-source="all" aria-pressed="true">All sources</button>
@@ -114,26 +99,43 @@
         </div>
         <p id="map-results" aria-live="polite"></p>
       </div>
+      <div class="map-stage">
+      <div class="map-canvas">
+      <div id="map" class="map-viewport" tabindex="0" aria-label="Interactive map. Select the map to enable scroll zoom. Use arrow keys to pan, plus and minus to zoom, or Home to reset.">
+        <div id="map-surface" class="map-surface" aria-hidden="true">
+          <svg id="basemap" class="basemap"></svg>
+        </div>
+        <div id="markers" class="markers"></div>
+      </div>
+      <div class="map-top">
+        <div id="nepal-label" class="map-label"><svg><use href="#mountain"/></svg><span><strong>Nepal</strong><small id="map-mode">SHADED RELIEF</small></span></div>
+        <button type="button" id="back-to-nepal" class="map-label" hidden><svg aria-hidden="true"><use href="#reset"/></svg>Back to Nepal</button>
+        <div class="map-actions">
+          <a class="terrain-toggle google-link" aria-label="Open this map view in Google Maps" title="Open this map view in Google Maps" href="https://www.google.com/maps/@?api=1&amp;map_action=map&amp;center=28.35%2C84.15&amp;zoom=7&amp;basemap=terrain" target="_blank" rel="noopener"><svg><use href="#pin"/></svg><span>Google Maps</span></a>
+          <button id="terrain-toggle" class="terrain-toggle" aria-pressed="true"><svg><use href="#layers"/></svg><span>Terrain</span></button>
+          <div class="compass" aria-label="Map oriented north"><span>N</span><svg viewBox="0 0 20 24"><path d="m10 2 6 17-6-4-6 4Z"/><path d="M10 2v13l6 4Z" fill="#a5a795"/></svg></div>
+        </div>
+      </div>
       <div class="zoom-controls" aria-label="Map controls">
         <button id="zoom-in" aria-label="Zoom in" title="Zoom in"><svg><use href="#plus"/></svg></button>
         <button id="zoom-out" aria-label="Zoom out" title="Zoom out"><svg><use href="#minus"/></svg></button>
         <button id="reset-map" aria-label="Fit Nepal on the map" title="Fit Nepal on the map"><svg><use href="#reset"/></svg></button>
       </div>
-      <div class="map-bottom">
-        <aside class="legend" aria-label="Map legend">
-          <h2>Map symbols</h2>
-          <div class="legend-types"><span class="tech-hydro"><svg><use href="#hydro"/></svg>Hydro</span><span class="tech-solar"><svg><use href="#sun"/></svg>Solar</span><span class="tech-bioenergy"><svg><use href="#leaf"/></svg>Bioenergy</span></div>
-          <div><i class="legend-chip"></i> Operating <i class="legend-chip outline"></i> Licensed</div>
-          <div class="legend-note">Select a group to zoom into its projects.</div>
-        </aside>
-        <div class="credits"><a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen / AWS</a><span>·</span><a href="https://www.geoboundaries.org/api/current/gbOpen/NPL/ADM0/" target="_blank" rel="noopener">geoBoundaries</a></div>
       </div>
       <article id="project-detail" class="project-detail" aria-label="Selected project" tabindex="-1" hidden></article>
       <p id="map-error" class="map-error" hidden>Map data could not be loaded. The project directory may still be available.</p>
       </div>
+      <div class="map-bottom">
+        <aside class="legend" aria-label="Map legend">
+          <h2>Map key</h2>
+          <div class="legend-types"><span class="tech-hydro"><svg><use href="#hydro"/></svg>Hydro</span><span class="tech-solar"><svg><use href="#sun"/></svg>Solar</span><span class="tech-bioenergy"><svg><use href="#leaf"/></svg>Bioenergy</span></div>
+          <div><i class="legend-chip"></i> Operating <i class="legend-chip outline"></i> Licensed</div>
+        </aside>
+        <div class="credits"><a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen / AWS</a><span>·</span><a href="https://www.geoboundaries.org/api/current/gbOpen/NPL/ADM0/" target="_blank" rel="noopener">geoBoundaries</a></div>
+      </div>
       <section class="view-context" aria-label="Current map area">
         <div class="view-copy">
-          <div class="view-heading"><strong id="view-title">Nepal overview</strong><span id="view-zoom">1×</span></div>
+          <div class="view-heading"><strong id="view-title">Nepal overview</strong><span id="view-zoom">1×</span><button type="button" id="previous-group" hidden>Previous group</button></div>
           <p id="view-counts"></p>
           <p id="view-locations"></p>
           <p id="view-change" role="status">Select a numbered group to zoom in and see only its projects.</p>
